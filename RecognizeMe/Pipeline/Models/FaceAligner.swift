@@ -36,14 +36,20 @@ nonisolated final class FaceAligner: @unchecked Sendable {
         let rectRequest: VNDetectFaceRectanglesRequest = {
             let req = VNDetectFaceRectanglesRequest()
             req.revision = VNDetectFaceRectanglesRequestRevision3
+            if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
             return req
         }()
         let landmarksRequest: VNDetectFaceLandmarksRequest = {
             let req = VNDetectFaceLandmarksRequest()
             req.revision = VNDetectFaceLandmarksRequestRevision3
+            if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
             return req
         }()
-        let qualityRequest = VNDetectFaceCaptureQualityRequest()
+        let qualityRequest = {
+            let req = VNDetectFaceCaptureQualityRequest()
+            if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
+            return req
+        }()
     }
 
     private struct ObservationBox: @unchecked Sendable {

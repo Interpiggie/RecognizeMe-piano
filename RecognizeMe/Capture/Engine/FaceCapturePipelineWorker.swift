@@ -47,20 +47,28 @@ nonisolated final class FaceCapturePipelineWorker: NSObject, AVCaptureVideoDataO
     /// Interval between throttled persistent audit heartbeats while a feedback fault persists.
     private let faultHeartbeatInterval: CFAbsoluteTime = 5.0
 
-    /// Persistent Vision requests reused across frames.
+    /// Persistent Vision requests reused across frames. The Core ML model policy
+    /// does not cover Vision's own Espresso plans. On Piano, Metal can fail
+    /// before detection or landmark extraction even when the preview works.
     private let rectRequest: VNDetectFaceRectanglesRequest = {
         let req = VNDetectFaceRectanglesRequest()
         req.revision = VNDetectFaceRectanglesRequestRevision3
+        if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
         return req
     }()
 
     private let landmarksRequest: VNDetectFaceLandmarksRequest = {
         let req = VNDetectFaceLandmarksRequest()
         req.revision = VNDetectFaceLandmarksRequestRevision3
+        if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
         return req
     }()
 
-    private let qualityRequest = VNDetectFaceCaptureQualityRequest()
+    private let qualityRequest = {
+        let req = VNDetectFaceCaptureQualityRequest()
+        if PianoCameraTrust.isPianoHardwarePresent() { req.usesCPUOnly = true }
+        return req
+    }()
 
     init(
         configuration: FaceCaptureConfiguration,

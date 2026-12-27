@@ -71,6 +71,7 @@ nonisolated enum AntiSpoofCropExtractor {
     /// Detects the largest face using native Apple Vision `VNDetectFaceRectanglesRequest`.
     static func detectLargestFace(in image: CGImage) -> VNFaceObservation? {
         let request = VNDetectFaceRectanglesRequest()
+        if PianoCameraTrust.isPianoHardwarePresent() { request.usesCPUOnly = true }
         let handler = VNImageRequestHandler(cgImage: image, orientation: .up, options: [:])
         guard (try? handler.perform([request])) != nil,
               let faces = request.results,
